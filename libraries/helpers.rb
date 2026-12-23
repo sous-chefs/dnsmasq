@@ -10,20 +10,13 @@ module DnsmasqCookbook
 
     def dns_config_payload(config, disable_dhcp_interface)
       payload = normalize_config(config)
-      payload['no-dhcp-interface='] = nil if disable_dhcp_interface
+      payload['no-dhcp-interface='] = nil if disable_dhcp_interface && !payload.key?('no-dhcp-interface')
       payload
     end
 
     def normalize_managed_hosts(entries)
       entries.each_with_object({}) do |(ip, hostnames), normalized|
-        names = case hostnames
-                when Array
-                  hostnames.compact.map(&:to_s)
-                else
-                  hostnames.to_s.split
-                end
-
-        normalized[ip.to_s] = names
+        normalized[ip.to_s] = Array(hostnames).flat_map { |name| name.to_s.split }.uniq
       end
     end
 

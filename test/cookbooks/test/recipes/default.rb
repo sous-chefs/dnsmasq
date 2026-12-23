@@ -15,13 +15,18 @@ package value_for_platform_family(
 
 dnsmasq 'default' do
   enable_dns true
+  cache_size 300
+  local_ttl 60
+  dns_forward_max 180
+  dns_port 53
   enable_dhcp true
   managed_hosts_data_bag false
   managed_hosts(
-    '10.0.0.20' => ['router.test.lab', 'router']
+    '10.0.0.20' => ['router.test.lab', 'router', 'router']
   )
   dns_config(
-    'no-poll' => nil,
+    'no-poll' => true,
+    'log-queries' => false,
     'no-resolv' => nil,
     'server' => '8.8.8.8'
   )

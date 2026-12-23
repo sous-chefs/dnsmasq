@@ -1,19 +1,14 @@
-<% @config.sort.each do |k,v| -%>
-  <% if v -%>
-    <% if(v.is_a?(Array)) -%>
-      <% v.sort.each do |val| -%>
-<%= k %>=<%= val %>
-      <% end -%>
-    <% else -%>
-<%= k %>=<%= v %>
-    <% end -%>
-  <% else -%>
-<%= k %>
-  <% end -%>
+<% @config.sort.each do |key, values| -%>
+<% (values.is_a?(Array) ? values : [values]).each do |value| -%>
+<% next if value == false -%>
+<% if value.nil? || value == true -%>
+<%= key %>
+<% else -%>
+<%= key %>=<%= value %>
+<% end -%>
+<% end -%>
 <% end -%>
 
-<% if @list -%>
-<% @list.sort.each do |i| -%>
-<%= i %>
-<% end -%>
+<% Array(@list).each do |line| -%>
+<%= line %>
 <% end -%>
