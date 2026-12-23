@@ -4,6 +4,12 @@ provides :dnsmasq
 unified_mode true
 
 use '_partial/_common'
+use '_partial/_dns_controls'
+
+property :package_version, String
+property :purge_config_directory, [true, false], default: true
+property :manage_tftp_root, [true, false], default: true
+property :managed_hosts_comment, String, default: 'dnsmasq managed entry'
 
 property :package_name, String, default: 'dnsmasq'
 property :user, String, default: 'dnsmasq'
@@ -52,7 +58,9 @@ action :create do
     end
   end
 
-  package new_resource.package_name
+  package new_resource.package_name do
+    version new_resource.package_version if new_resource.package_version
+  end
 
   user new_resource.user do
     system true
@@ -68,6 +76,10 @@ action :create do
       config_directory new_resource.config_directory
       config_mode new_resource.config_mode
       service_name new_resource.service_name
+      dns_port new_resource.dns_port if new_resource.dns_port
+      cache_size new_resource.cache_size if new_resource.cache_size
+      local_ttl new_resource.local_ttl if new_resource.local_ttl
+      dns_forward_max new_resource.dns_forward_max if new_resource.dns_forward_max
       config new_resource.dns_config
       options new_resource.dns_options
       disable_dhcp_interface !new_resource.enable_dhcp
@@ -76,6 +88,7 @@ action :create do
     dnsmasq_managed_hosts new_resource.name do
       service_name new_resource.service_name
       entries new_resource.managed_hosts
+      comment new_resource.managed_hosts_comment
       data_bag new_resource.managed_hosts_data_bag
       data_bag_item new_resource.managed_hosts_data_bag_item
     end
@@ -92,6 +105,7 @@ action :create do
       config_mode new_resource.config_mode
       service_name new_resource.service_name
       user new_resource.user
+      manage_tftp_root new_resource.manage_tftp_root
       config new_resource.dhcp_config
       options new_resource.dhcp_options
     end
@@ -122,9 +136,11 @@ action :delete do
     action :delete
   end
 
-  directory new_resource.config_directory do
-    recursive true
-    action :delete
+  if new_resource.purge_config_directory
+    directory new_resource.config_directory do
+      recursive true
+      action :delete
+    end
   end
 
   manage_systemd_resolved = if new_resource.manage_systemd_resolved.nil?
@@ -134,13 +150,13 @@ action :delete do
                             end
 
   if manage_systemd_resolved
+    service 'systemd-resolved' do
+      action :nothing
+    end
+
     file '/etc/systemd/resolved.conf.d/dnsmasq.conf' do
       action :delete
       notifies :restart, 'service[systemd-resolved]', :immediately
-    end
-
-    service 'systemd-resolved' do
-      action :nothing
     end
   end
 

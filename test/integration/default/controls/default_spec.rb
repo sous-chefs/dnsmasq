@@ -47,6 +47,11 @@ control 'dnsmasq-config-01' do
   describe file('/etc/dnsmasq.d/dns.conf') do
     it { should exist }
     its('content') { should match(/^no-poll$/) }
+    its('content') { should_not match(/^log-queries/) }
+    its('content') { should match(/^cache-size=300$/) }
+    its('content') { should match(/^local-ttl=60$/) }
+    its('content') { should match(/^dns-forward-max=180$/) }
+    its('content') { should match(/^port=53$/) }
     its('content') { should match(/^no-resolv$/) }
     its('content') { should match(/^server=8\.8\.8\.8$/) }
     its('content') { should_not match(/^no-dhcp-interface=$/) }
