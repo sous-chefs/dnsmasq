@@ -2,6 +2,13 @@
 
 This file is used to list changes made in each version of the Dnsmasq cookbooks.
 
+## [2.1.0](https://github.com/sous-chefs/dnsmasq/compare/v2.0.2...v2.1.0) (2026-12-23)
+
+
+### Features
+
+* manage DNS limits and preserve ordered dnsmasq options ([#134](https://github.com/sous-chefs/dnsmasq/issues/134)) ([e2da5a8](https://github.com/sous-chefs/dnsmasq/commit/e2da5a85804efe677180cac1ab40ca878b69a1d7))
+
 ## [2.0.2](https://github.com/sous-chefs/dnsmasq/compare/v2.0.1...v2.0.2) (2026-08-16)
 
 
